@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  OPERATOR
+}
+
+enum IndustryCategory {
+  BEAUTY_SALON
+  HAIR_SALON
+  NAIL_LASH
+  MEDICAL_AESTHETICS
+  BODY_SPA
+  OTHER_LOCAL
+}
+
+enum MerchantStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum PriceTier {
+  BUDGET
+  MID_RANGE
+  PREMIUM
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  passwordHash String
+  role         UserRole   @default(ADMIN)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  merchants    Merchant[]
+
+  @@map("users")
+}
+
+model Merchant {
+  id             String           @id @default(cuid())
+  operatorId     String
+  operator       User             @relation(fields: [operatorId], references: [id], onDelete: Restrict)
+  name           String
+  industry       IndustryCategory @default(BEAUTY_SALON)
+  status         MerchantStatus   @default(ACTIVE)
+  priceTier      PriceTier        @default(MID_RANGE)
+  city           String
+  district       String?
+  address        String?
+  contactName    String?
+  contactPhone   String?
+  businessHours  String?
+  coreServices   String[]         @default([])
+  targetAudience String?
+  brandTone      String?
+  notes          String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([operatorId, status])
+  @@index([operatorId, industry])
+  @@map("merchants")
+}
